@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Find The Hot Girl</title>
+<meta name="description" content="An ultra-luxury 3×3 tile puzzle. Arrange I–IX to unveil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════════════
+   FIND THE HOT GIRL — ultra luxury tile puzzle
+   Single file. Drop into any repo. No build step.
+   ══════════════════════════════════════════════════════════════ */
+
+:root{
+  --ink:        #07070a;
+  --ink-2:      #0e0e13;
+  --onyx:       #14141b;
+  --onyx-hi:    #1e1e28;
+  --gold:       #d4af37;
+  --gold-lt:    #f7e7a8;
+  --gold-dp:    #8c6f24;
+  --gold-glow:  rgba(212,175,55,.55);
+  --line:       rgba(212,175,55,.22);
+  --serif:      'Cormorant Garamond', 'Didot', 'Bodoni MT', Garamond, serif;
+  --sans:       'Jost', 'Futura', 'Avenir Next', system-ui, sans-serif;
+  --foil: linear-gradient(135deg,#8c6f24 0%,#d4af37 18%,#f7e7a8 38%,#d4af37 55%,#a9822b 72%,#f2dc9b 88%,#c39d31 100%);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+
+body{
+  font-family:var(--sans);
+  color:#e9e6df;
+  background:var(--ink);
+  display:flex;align-items:center;justify-content:center;
+  padding:28px 18px;
+  overflow-x:hidden;
+}
+
+/* ── ambient ground ─────────────────────────────────────────── */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(212,175,55,.13), transparent 60%),
+    radial-gradient(90% 70% at 50% 115%, rgba(212,175,55,.07), transparent 60%),
+    linear-gradient(180deg,#0a0a0e 0%,#07070a 45%,#0b0a0d 100%);
+}
+body::after{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(212,175,55,.035) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(-45deg, rgba(212,175,55,.035) 0 1px, transparent 1px 22px);
+  mask-image:radial-gradient(70% 60% at 50% 45%, #000 20%, transparent 78%);
+  -webkit-mask-image:radial-gradient(70% 60% at 50% 45%, #000 20%, transparent 78%);
+}
+
+.stage{position:relative;z-index:1;width:100%;max-width:560px}
+
+/* ── header ─────────────────────────────────────────────────── */
+header{text-align:center;margin-bottom:26px}
+
+.crest{
+  width:44px;height:44px;margin:0 auto 14px;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);border-radius:50%;
+  font-family:var(--serif);font-size:19px;letter-spacing:.06em;
+  background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent;
+  box-shadow:0 0 22px rgba(212,175,55,.14), inset 0 0 18px rgba(212,175,55,.08);
+}
+
+h1{
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:clamp(30px,8.2vw,50px);
+  line-height:1.02;
+  letter-spacing:.055em;
+  text-transform:uppercase;
+  background:var(--foil);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 14px rgba(212,175,55,.22));
+}
+
+.rule{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  margin:14px auto 0;max-width:330px;
+}
+.rule i{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+.rule span{
+  font-family:var(--sans);font-size:9.5px;font-weight:400;
+  letter-spacing:.42em;text-transform:uppercase;color:rgba(212,175,55,.72);
+  white-space:nowrap;
+}
+
+.tagline{
+  margin-top:12px;font-family:var(--serif);font-style:italic;
+  font-size:15.5px;color:rgba(233,230,223,.5);letter-spacing:.02em;
+}
+
+/* ── hud ────────────────────────────────────────────────────── */
+.hud{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  margin:22px 0 16px;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  padding:11px 0;
+}
+.hud div{text-align:center;position:relative}
+.hud div+div::before{
+  content:'';position:absolute;left:0;top:14%;height:72%;width:1px;
+  background:linear-gradient(180deg,transparent,var(--line),transparent);
+}
+.hud b{
+  display:block;font-family:var(--serif);font-weight:600;
+  font-size:22px;letter-spacing:.04em;color:var(--gold-lt);
+  font-variant-numeric:tabular-nums;
+}
+.hud small{
+  display:block;margin-top:3px;
+  font-size:8.5px;letter-spacing:.32em;text-transform:uppercase;
+  color:rgba(233,230,223,.34);
+}
+
+/* ── board ──────────────────────────────────────────────────── */
+.frame{
+  position:relative;padding:14px;border-radius:3px;
+  background:linear-gradient(160deg,rgba(212,175,55,.16),rgba(212,175,55,.03) 40%,rgba(212,175,55,.14));
+  box-shadow:0 30px 70px -28px #000, inset 0 0 0 1px rgba(212,175,55,.1);
+  transition:box-shadow .7s ease;
+}
+.frame::before{
+  content:'';position:absolute;inset:6px;border:1px solid rgba(212,175,55,.16);
+  border-radius:1px;pointer-events:none;transition:border-color .5s ease;
+}
+.frame.ablaze{
+  box-shadow:0 0 90px rgba(212,175,55,.4), 0 0 26px rgba(212,175,55,.3),
+             inset 0 0 0 1px rgba(212,175,55,.5);
+}
+.frame.ablaze::before{border-color:rgba(247,231,168,.6)}
+
+.board{
+  position:relative;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:9px;
+  aspect-ratio:1;
+  background:var(--ink-2);
+  padding:9px;border-radius:2px;
+  transition:opacity .55s ease, filter .55s ease, transform .55s ease;
+}
+.board.dim{opacity:0;filter:blur(9px);transform:scale(.965);pointer-events:none}
+
+.tile{
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(212,175,55,.18);
+  border-radius:2px;
+  background:linear-gradient(158deg,var(--onyx-hi),var(--onyx) 55%,#0d0d12);
+  cursor:pointer;
+  will-change:transform;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045), 0 8px 18px -12px #000;
+  transition:border-color .3s, box-shadow .3s, background .45s, transform .2s;
+}
+.tile::after{
+  content:'';position:absolute;inset:4px;border:1px solid rgba(212,175,55,.09);
+  border-radius:1px;pointer-events:none;transition:border-color .35s;
+}
+.tile span{
+  font-family:var(--serif);font-weight:600;
+  font-size:clamp(26px,7.6vw,40px);
+  letter-spacing:.02em;line-height:1;
+  background:linear-gradient(160deg,#e8d9a6,#b99b3f 60%,#7d6522);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  transition:filter .35s, transform .25s;
+  pointer-events:none;
+}
+.tile em{
+  position:absolute;bottom:7px;left:0;right:0;
+  font-style:normal;font-size:7.5px;letter-spacing:.26em;
+  color:rgba(212,175,55,.3);text-align:center;pointer-events:none;
+  transition:color .35s;
+}
+
+@media (hover:hover){
+  .tile:hover{
+    border-color:rgba(212,175,55,.5);
+    transform:translateY(-2px);
+    box-shadow:0 14px 26px -14px #000, 0 0 22px -6px rgba(212,175,55,.3);
+  }
+  .tile:hover span{filter:brightness(1.25)}
+}
+
+.tile.picked{
+  border-color:var(--gold-lt);
+  background:linear-gradient(158deg,#2a2416,#1a1710 60%,#12100b);
+  box-shadow:0 0 0 1px rgba(247,231,168,.55), 0 0 30px -4px var(--gold-glow);
+  transform:scale(.955);
+}
+.tile.picked span{filter:brightness(1.5)}
+
+.tile.home{border-color:rgba(212,175,55,.38)}
+.tile.home em{color:rgba(212,175,55,.5)}
+
+/* all-matched celebration */
+.tile.match{
+  background:var(--foil);
+  border-color:var(--gold-lt);
+  box-shadow:0 0 34px -4px var(--gold-glow), inset 0 0 0 1px rgba(255,255,255,.35);
+  animation:pop .5s cubic-bezier(.2,1.5,.4,1);
+}
+.tile.match::after{border-color:rgba(255,255,255,.35)}
+.tile.match span{
+  background:linear-gradient(160deg,#241d08,#3d3210);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.tile.match em{color:rgba(40,32,8,.55)}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.09)}100%{transform:scale(1)}}
+
+.board.locked{pointer-events:none}
+
+/* sheen sweep across the board on victory */
+.sheen{
+  position:absolute;inset:0;pointer-events:none;opacity:0;border-radius:2px;
+  background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%);
+  mix-blend-mode:overlay;
+}
+.sheen.go{animation:sweep 1.15s ease-out .1s}
+@keyframes sweep{
+  0%{opacity:0;transform:translateX(-115%)}
+  18%{opacity:1}
+  100%{opacity:0;transform:translateX(115%)}
+}
+
+/* ── reveal ─────────────────────────────────────────────────── */
+.reveal{
+  position:absolute;inset:14px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;padding:16px;
+  background:radial-gradient(90% 80% at 50% 40%, #17150f, #08080b 78%);
+  border:1px solid rgba(212,175,55,.4);
+  opacity:0;visibility:hidden;transform:scale(.94);
+  transition:opacity .8s ease, transform .8s cubic-bezier(.2,.9,.2,1), visibility .8s;
+}
+.reveal.on{opacity:1;visibility:visible;transform:scale(1)}
+
+.portrait{
+  position:relative;width:100%;flex:1;min-height:0;
+  border:1px solid rgba(212,175,55,.5);
+  background:#0b0b0f;
+  overflow:hidden;
+  box-shadow:0 0 60px -18px var(--gold-glow), inset 0 0 0 4px rgba(0,0,0,.6), inset 0 0 0 5px rgba(212,175,55,.25);
+}
+.portrait img{width:100%;height:100%;object-fit:cover;display:block;animation:breathe 14s ease-in-out infinite alternate}
+@keyframes breathe{from{transform:scale(1)}to{transform:scale(1.07)}}
+.portrait .fallback{
+  position:absolute;inset:0;display:none;
+  flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  text-align:center;padding:22px;
+  background:
+    radial-gradient(70% 60% at 50% 35%, rgba(212,175,55,.14), transparent 70%),
+    repeating-linear-gradient(45deg,rgba(212,175,55,.05) 0 1px,transparent 1px 16px),
+    #0c0c11;
+}
+.portrait.missing img{display:none}
+.portrait.missing .fallback{display:flex}
+.fallback .mark{font-family:var(--serif);font-size:44px;background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fallback p{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:rgba(233,230,223,.42);line-height:2}
+.fallback code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;color:var(--gold-lt);letter-spacing:.03em;text-transform:none;word-break:break-all;display:inline-block;max-width:100%}
+
+.plate{text-align:center}
+.plate h2{
+  font-family:var(--serif);font-weight:600;font-size:clamp(20px,5.6vw,28px);
+  letter-spacing:.14em;text-transform:uppercase;
+  background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.plate p{margin-top:5px;font-size:9px;letter-spacing:.34em;text-transform:uppercase;color:rgba(233,230,223,.38)}
+
+/* ── controls ───────────────────────────────────────────────── */
+.controls{display:flex;gap:11px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+
+button{
+  font-family:var(--sans);font-size:9.5px;font-weight:400;
+  letter-spacing:.3em;text-transform:uppercase;
+  color:var(--gold-lt);
+  background:transparent;
+  border:1px solid rgba(212,175,55,.34);
+  padding:13px 24px;border-radius:1px;cursor:pointer;
+  position:relative;overflow:hidden;
+  transition:color .3s, border-color .3s, box-shadow .3s, transform .15s;
+}
+button::before{
+  content:'';position:absolute;inset:0;z-index:-1;
+  background:var(--foil);opacity:0;transition:opacity .35s;
+}
+button:hover{border-color:var(--gold-lt);color:#1a1508;box-shadow:0 0 26px -6px var(--gold-glow)}
+button:hover::before{opacity:1}
+button:active{transform:translateY(1px)}
+button.ghost{color:rgba(233,230,223,.5);border-color:rgba(233,230,223,.14)}
+button.ghost:hover{color:#1a1508;border-color:var(--gold-lt)}
+button.ghost::before{background:var(--foil)}
+
+footer{
+  margin-top:22px;text-align:center;
+  font-size:8px;letter-spacing:.34em;text-transform:uppercase;
+  color:rgba(233,230,223,.2);
+}
+
+@media (max-width:420px){
+  .frame{padding:10px}
+  .board{gap:7px;padding:7px}
+  .reveal{inset:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition-duration:.08s !important}
+}
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <header>
+    <div class="crest">IX</div>
+    <h1>Find The<br>Hot Girl</h1>
+    <div class="rule"><i></i><span>Maison & CO.'s Cutest Wench</span><i></i></div>
+    <p class="tagline">Set the nine in order — and she is revealed.</p>
+  </header>
+
+  <div class="hud">
+    <div><b id="hMoves">0</b><small>Moves</small></div>
+    <div><b id="hTime">0:00</b><small>Time</small></div>
+    <div><b id="hRound">I</b><small>Round</small></div>
+  </div>
+
+  <div class="frame" id="frame">
+    <div class="board" id="board">
+      <div class="sheen" id="sheen"></div>
+    </div>
+
+    <div class="reveal" id="reveal">
+      <div class="portrait" id="portrait">
+        <img id="revealImg" alt="Reward image">
+        <div class="fallback">
+          <div class="mark">✦</div>
+          <p>Image not found<br><code id="fallbackPath">images/one.jpg</code><br>add your file to the repo</p>
+        </div>
+      </div>
+      <div class="plate">
+        <h2 id="revealTitle">Unveiled</h2>
+        <p id="revealMeta">Solved in 0 moves · 0:00</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="btnReset">New Round</button>
+    <button id="btnShuffle" class="ghost">Reshuffle</button>
+  </div>
+
+  <footer>Nine squares · Three reveals · One winner</footer>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   ▼▼▼  YOUR IMAGES — EDIT THIS BLOCK ONLY  ▼▼▼
+   Replace the three `src` values with your own images.
+   Works with local repo paths (images/one.jpg) or full URLs
+   (https://...). The game rotates through all three before
+   repeating, so every "New Round" gives a different reveal.
+   ═══════════════════════════════════════════════════════════════ */
+const IMAGES = [
+  { src: 'https://folktalesanpedro.org/wp-content/uploads/2026/08/IMG_7899.jpg', title: 'No. I'   },
+  { src: 'https://folktalesanpedro.org/wp-content/uploads/2026/08/IMG_7898.jpg', title: 'No. II'  },
+  { src: 'https://folktalesanpedro.org/wp-content/uploads/2026/08/IMG_7897.jpg', title: 'No. III' }
+];
+/* ═══════════════════════════════════════════════════════════════
+   ▲▲▲  END OF EDITABLE BLOCK — nothing below needs changing  ▲▲▲
+   ═══════════════════════════════════════════════════════════════ */
+
+const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX'];
+
+const board   = document.getElementById('board');
+const frame   = document.getElementById('frame');
+const sheen   = document.getElementById('sheen');
+const reveal  = document.getElementById('reveal');
+const portrait= document.getElementById('portrait');
+const revealImg   = document.getElementById('revealImg');
+const revealTitle = document.getElementById('revealTitle');
+const revealMeta  = document.getElementById('revealMeta');
+const fallbackPath= document.getElementById('fallbackPath');
+const hMoves = document.getElementById('hMoves');
+const hTime  = document.getElementById('hTime');
+const hRound = document.getElementById('hRound');
+
+let tiles = [];        // current arrangement, values 1..9
+let cells = [];        // DOM nodes, fixed in grid order
+let picked = null;     // index of first selected tile
+let moves = 0;
+let locked = false;
+let solved = false;
+let startedAt = null;
+let ticker = null;
+let round = 0;
+let deck = [];         // shuffled queue of image indices
+let currentImage = 0;
+
+/* ── image rotation: every image shown once before any repeat ── */
+function nextImage(){
+  if(deck.length === 0){
+    deck = IMAGES.map((_, i) => i);
+    for(let i = deck.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    // avoid showing the same image twice back-to-back across refills
+    if(IMAGES.length > 1 && deck[0] === currentImage) deck.push(deck.shift());
+  }
+  currentImage = deck.shift();
+  return currentImage;
+}
+
+/* ── build the grid once ──────────────────────────────────────── */
+function buildCells(){
+  for(let i = 0; i < 9; i++){
+    const t = document.createElement('div');
+    t.className = 'tile';
+    t.innerHTML = '<span></span><em></em>';
+    t.addEventListener('click', () => onPick(i));
+    board.appendChild(t);
+    cells.push(t);
+  }
+}
+
+/* ── shuffle (never hands out an already-solved board) ────────── */
+function shuffle(){
+  do{
+    tiles = [1,2,3,4,5,6,7,8,9];
+    for(let i = tiles.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+    }
+  } while(isSolved() || inPlaceCount() > 5);
+}
+
+const isSolved      = () => tiles.every((v, i) => v === i + 1);
+const inPlaceCount  = () => tiles.reduce((n, v, i) => n + (v === i + 1 ? 1 : 0), 0);
+
+/* ── paint ────────────────────────────────────────────────────── */
+function render(){
+  cells.forEach((c, i) => {
+    const v = tiles[i];
+    c.querySelector('span').textContent = v;
+    c.querySelector('em').textContent = ROMAN[v - 1];
+    c.classList.toggle('home', !solved && v === i + 1);
+    c.classList.toggle('picked', picked === i);
+  });
+}
+
+/* ── interaction ──────────────────────────────────────────────── */
+function onPick(i){
+  if(locked || solved) return;
+  if(!startedAt) startClock();
+
+  if(picked === null){ picked = i; render(); return; }
+  if(picked === i){ picked = null; render(); return; }
+
+  const a = picked, b = i;
+  picked = null;
+  animateSwap(a, b);
+}
+
+function animateSwap(a, b){
+  locked = true;
+  board.classList.add('locked');
+
+  const ea = cells[a], eb = cells[b];
+  const ra = ea.getBoundingClientRect(), rb = eb.getBoundingClientRect();
+  const dx = rb.left - ra.left, dy = rb.top - ra.top;
+  const ease = 'transform .34s cubic-bezier(.3,.9,.25,1)';
+
+  ea.style.transition = eb.style.transition = ease;
+  ea.style.zIndex = eb.style.zIndex = '4';
+  ea.style.transform = `translate(${dx}px, ${dy}px) scale(1.05)`;
+  eb.style.transform = `translate(${-dx}px, ${-dy}px) scale(1.05)`;
+  ea.classList.remove('picked');
+
+  setTimeout(() => {
+    [ea, eb].forEach(e => { e.style.transition = ''; e.style.transform = ''; e.style.zIndex = ''; });
+    [tiles[a], tiles[b]] = [tiles[b], tiles[a]];
+    moves++;
+    hMoves.textContent = moves;
+    render();
+    locked = false;
+    board.classList.remove('locked');
+    if(isSolved()) victory();
+  }, 340);
+}
+
+/* ── clock ────────────────────────────────────────────────────── */
+function startClock(){
+  startedAt = Date.now();
+  ticker = setInterval(() => { hTime.textContent = elapsed(); }, 250);
+}
+function elapsed(){
+  const s = startedAt ? Math.floor((Date.now() - startedAt) / 1000) : 0;
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+function stopClock(){ clearInterval(ticker); ticker = null; }
+
+/* ── victory: gold every square, then unveil ──────────────────── */
+function victory(){
+  solved = true;
+  locked = true;
+  stopClock();
+  board.classList.add('locked');
+  render();
+
+  // 1. each square turns to gold, in order
+  cells.forEach((c, i) => setTimeout(() => c.classList.add('match'), i * 95));
+
+  // 2. sheen sweep + frame ignites once all nine are gold
+  const allGold = 9 * 95 + 180;
+  setTimeout(() => { sheen.classList.add('go'); frame.classList.add('ablaze'); }, allGold);
+
+  // 3. the board dissolves and she is revealed
+  setTimeout(() => {
+    const img = IMAGES[currentImage];
+    revealTitle.textContent = img.title || 'Unveiled';
+    revealMeta.textContent = `Solved in ${moves} move${moves === 1 ? '' : 's'} · ${elapsed()}`;
+    fallbackPath.textContent = img.src;
+    portrait.classList.remove('missing');
+    revealImg.onerror = () => portrait.classList.add('missing');
+    revealImg.src = img.src;
+    board.classList.add('dim');
+    reveal.classList.add('on');
+  }, allGold + 1250);
+}
+
+/* ── round control ────────────────────────────────────────────── */
+function newRound(pickNewImage){
+  stopClock();
+  sheen.classList.remove('go');
+  frame.classList.remove('ablaze');
+  reveal.classList.remove('on');
+  board.classList.remove('dim', 'locked');
+  cells.forEach(c => c.classList.remove('match', 'picked', 'home'));
+
+  if(pickNewImage){ nextImage(); round++; hRound.textContent = ROMAN[(round - 1) % 9] || round; }
+
+  solved = false; locked = false; picked = null;
+  moves = 0; startedAt = null;
+  hMoves.textContent = '0';
+  hTime.textContent = '0:00';
+
+  shuffle();
+  render();
+}
+
+document.getElementById('btnReset').addEventListener('click', () => newRound(true));
+document.getElementById('btnShuffle').addEventListener('click', () => newRound(false));
+
+/* ── boot ─────────────────────────────────────────────────────── */
+// warm the cache so the unveil is instant, not a loading square
+IMAGES.forEach(i => { const im = new Image(); im.src = i.src; });
+
+buildCells();
+newRound(true);
+</script>
+</body>
+</html>
